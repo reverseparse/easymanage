@@ -67,10 +67,10 @@ function probe(backend) {
 
 function stateOf(backend, ctx) {
   const h = health.get(backend.id);
-  const age = h ? Date.now() - h.at : Infinity;
-  if (age >= 60000) return probe(backend);
-  if (age >= 10000) ctx.waitUntil(probe(backend));
-  return h;
+  if (!h) return probe(backend); // cold: no data yet, must wait
+  const age = Date.now() - h.at;
+  if (age >= 10000) ctx.waitUntil(probe(backend)); // refresh in background, don't block
+  return h; // return stale data immediately
 }
 
 const recent = new Map();
